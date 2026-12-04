@@ -144,6 +144,8 @@ export HERMES_WEBUI_AGENT_DIR="${HERMES_WEBUI_AGENT_DIR:-$HOME/.hermes/hermes-ag
 export HERMES_WEBUI_STATE_DIR="${HERMES_WEBUI_STATE_DIR:-$HOME/.hermes/webui}"
 export HERMES_WEBUI_HOST="${HERMES_WEBUI_HOST:-0.0.0.0}"
 export HERMES_WEBUI_PORT="${HERMES_WEBUI_PORT:-8787}"
+# Permit four heavy transcript loads; this is independent of sidebar row counts.
+export HERMES_WEBUI_MAX_SESSION_RESOLVE="${HERMES_WEBUI_MAX_SESSION_RESOLVE:-4}"
 # Keep this wrapper out of Hermes runtime selection. A package-managed Agent
 # re-execs into its current managed Python and selects the matching dependency
 # generation; disabling that handoff leaves WebUI on the obsolete 3.11 venv.
