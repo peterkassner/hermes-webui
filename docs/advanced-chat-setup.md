@@ -272,6 +272,22 @@ off by default. When it is on, the ID is the last line of the system text
 (`- Session ID: <id>`), so everything before it is still the same across
 chats.
 
+## Concurrent local chat and skill-profile compatibility
+
+The default in-process chat backend can run multiple turns concurrently when
+Agent skill tools resolve their home from each turn's context. WebUI checks the
+reader's unchanged import-time path baseline and its current profile resolution.
+A skill manager without its own path markers is also compatible when it imports
+that exact validated reader resolver. Unrelated wrappers, partial marker layouts,
+patched globals, failed resolution, and wrong-profile paths keep the conservative
+fallback: a shared lock protects temporary path-global changes for the worker's
+whole lifetime. Per-file write locks do not replace this profile-path isolation.
+
+This capability check is shared by local streaming and profile-scoped background
+workers. Updating the code requires a WebUI restart before an existing process
+uses it; drain active work before restarting. It does not move execution to the
+Gateway or change file permissions or mutation locks.
+
 ## Gateway-backed browser chat
 
 By default, browser chat runs through WebUI's in-process legacy runtime. Advanced

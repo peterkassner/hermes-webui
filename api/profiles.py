@@ -118,6 +118,7 @@ def snapshot_skill_home_modules() -> dict[str, dict[str, object]]:
 def _skill_modules_support_profile_home(profile_home: Path) -> bool:
     """Return ``True`` when both skill modules resolve to this profile home."""
     expected_dir = (Path(profile_home) / 'skills').expanduser()
+    validated_reader_resolver = None
 
     for module_name in _SKILL_HOME_MODULES:
         module = sys.modules.get(module_name)
@@ -126,6 +127,17 @@ def _skill_modules_support_profile_home(profile_home: Path) -> bool:
             return False
 
         if not hasattr(module, 'SKILLS_DIR'):
+            # Newer Agent managers import the reader's context-local resolver
+            # instead of owning path globals. Accept only that exact callable,
+            # after the reader passed all baseline and profile-path checks.
+            # Partial marker layouts and unrelated wrappers remain fail-closed.
+            if (
+                module_name == 'tools.skill_manager_tool'
+                and not hasattr(module, '_SKILLS_DIR_AT_IMPORT')
+                and validated_reader_resolver is not None
+                and getattr(module, '_skills_dir', None) is validated_reader_resolver
+            ):
+                continue
             logger.debug("Skill capability check: %s missing SKILLS_DIR", module_name)
             return False
 
@@ -176,6 +188,9 @@ def _skill_modules_support_profile_home(profile_home: Path) -> bool:
                 str(expected_dir),
             )
             return False
+
+        if module_name == 'tools.skills_tool':
+            validated_reader_resolver = skills_dir
 
     return True
 
